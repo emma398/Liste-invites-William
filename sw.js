@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne : la page et ses icônes sont gardées sur le téléphone.
 // Pour publier une mise à jour, changez le numéro de version ci-dessous.
-const VERSION = 'liste-invites-v1';
+const VERSION = 'liste-invites-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

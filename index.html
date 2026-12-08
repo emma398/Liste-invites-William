@@ -329,10 +329,25 @@
 
   // ---------- Envoi / export ----------
   // Format « Nom;places » : une ligne par invité (directement importable ailleurs)
+  // Les lignes de résumé commencent par « # » : elles sont ignorées lors d'un import
   function listText() {
+    const n = state.guests.length;
     const seats = state.guests.reduce((s, g) => s + g.seats, 0);
     const lines = [...state.guests].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(g => `${g.name};${g.seats}`);
-    return `Liste d'invités — ${state.guests.length} invitations, ${seats} places\n\n${lines.join('\n')}`;
+    const plural = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
+    const groups = groupsOf().map(gr => {
+      const list = state.guests.filter(g => g.group === gr);
+      return `# ${gr} : ${plural(list.length, 'invitation')}, ${plural(list.reduce((s, g) => s + g.seats, 0), 'place')}`;
+    });
+    const none = state.guests.filter(g => !g.group);
+    if (none.length && groups.length) groups.push(`# Sans groupe : ${plural(none.length, 'invitation')}, ${plural(none.reduce((s, g) => s + g.seats, 0), 'place')}`);
+    const footer = [
+      '# ————————————',
+      `# TOTAL : ${plural(n, 'invitation')}, ${plural(seats, 'place')}`,
+      ...(groups.length ? ['# Par groupe :', ...groups] : []),
+    ];
+    if (Number(state.capacity)) footer.push(`# Capacité de la salle : ${state.capacity} places`);
+    return ['# Liste d\'invités', '', ...lines, '', ...footer].join('\n');
   }
   $('#shareBtn').onclick = async () => {
     if (!state.guests.length) return toast('La liste est vide.');
@@ -354,7 +369,14 @@
   const today = () => new Date().toISOString().slice(0, 10);
   $('#csvBtn').onclick = () => {
     const cell = v => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-    const rows = [['Nom', 'Places', 'Groupe', 'Note'], ...state.guests.map(g => [g.name, g.seats, g.group, g.note])];
+    const sorted = [...state.guests].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    const seats = state.guests.reduce((s, g) => s + g.seats, 0);
+    const rows = [['Nom', 'Places', 'Groupe', 'Note'], ...sorted.map(g => [g.name, g.seats, g.group, g.note]),
+      [], ['TOTAL', seats, `${state.guests.length} invitation${state.guests.length > 1 ? 's' : ''}`, '']];
+    for (const gr of groupsOf()) {
+      const list = state.guests.filter(g => g.group === gr);
+      rows.push([`Total ${gr}`, list.reduce((s, g) => s + g.seats, 0), `${list.length} invitation${list.length > 1 ? 's' : ''}`, '']);
+    }
     download(`liste-invites-${today()}.csv`, '﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
   };
   $('#saveBtn').onclick = () => download(`liste-invites-${today()}.json`, JSON.stringify(state, null, 1), 'application/json');
