@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf6ef">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Notre liste d'invités</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Invités">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ivory: #faf6ef; --paper: #fffdf9; --ink: #2c2a26; --muted: #7a746a; --line: #e7dfd1;
+      --gold: #a8844f; --gold-soft: #efe3cf; --danger: #a4442f; --ok: #3f5a31; --radius: 14px;
+      --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Jost', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ivory); color: var(--ink); font: 300 16px/1.55 var(--sans); }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 26px 16px 90px; }
+    header { text-align: center; padding: 22px 0 6px; }
+    .eyebrow { letter-spacing: .28em; text-transform: uppercase; font-size: 12px; color: var(--gold); margin: 0 0 6px; }
+    h1, h2 { font-family: var(--serif); font-weight: 500; margin: 0; line-height: 1.15; }
+    h1 { font-size: clamp(34px, 8vw, 48px); }
+    h2 { font-size: 26px; }
+    .sub { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 16px; }
+    label { display: block; font-size: 13px; letter-spacing: .03em; color: var(--muted); margin: 0 0 5px; }
+    input, select, textarea {
+      width: 100%; font: inherit; color: var(--ink); background: var(--ivory);
+      border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold-soft); border-color: var(--gold); }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+      font: 400 15px var(--sans); border-radius: 999px; padding: 11px 20px; border: 1px solid var(--ink);
+      background: var(--ink); color: var(--paper); text-decoration: none;
+    }
+    .btn.ghost { background: transparent; color: var(--ink); }
+    .btn.gold { background: var(--gold); border-color: var(--gold); }
+    .btn.small { padding: 7px 13px; font-size: 13.5px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .center { justify-content: center; }
+
+    /* Formulaire d'ajout */
+    .add { display: grid; grid-template-columns: 1fr 80px; gap: 10px; }
+    .add .full { grid-column: 1 / -1; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 14.5px; margin-top: 12px; }
+
+    /* Statistiques */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 8px; text-align: center; }
+    .stat b { display: block; font: 500 32px/1.1 var(--serif); color: var(--gold); }
+    .stat span { font-size: 11.5px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+    .capacity { margin-top: 12px; }
+    .bar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin-top: 8px; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+    .bar.over > i { background: var(--danger); }
+    .cap-text { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .cap-text.over { color: var(--danger); font-weight: 400; }
+    .groups { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .gchip { font-size: 13px; background: var(--gold-soft); border-radius: 999px; padding: 4px 11px; }
+
+    /* Liste */
+    .tools { display: grid; grid-template-columns: 1fr 150px; gap: 8px; margin: 22px 0 10px; }
+    .guest {
+      display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+    }
+    .g-name { font-weight: 400; word-break: break-word; }
+    .g-sub { font-size: 13px; color: var(--muted); }
+    .g-note { grid-column: 1 / -1; font: italic 16px/1.4 var(--serif); margin: 2px 0 0; }
+    .g-actions { display: flex; gap: 6px; }
+    .g-actions button { border: 1px solid var(--line); background: var(--ivory); border-radius: 8px; padding: 6px 10px; font: 400 13px var(--sans); cursor: pointer; }
+    .seats { display: inline-block; min-width: 26px; text-align: center; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--gold-soft); margin-left: 6px; vertical-align: 1px; }
+    .empty { text-align: center; color: var(--muted); font: italic 20px var(--serif); padding: 30px 0; }
+
+    /* Barre d'envoi fixe */
+    .sendbar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: rgba(250, 246, 239, .96); border-top: 1px solid var(--line);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; backdrop-filter: blur(6px);
+    }
+    .sendbar .btn { flex: 1; max-width: 260px; }
+
+    .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(140px); background: var(--ink); color: var(--paper);
+      padding: 11px 18px; border-radius: 999px; font-size: 14.5px; transition: transform .3s; z-index: 20; max-width: 90vw; text-align: center; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .note { font-size: 13.5px; color: var(--muted); text-align: center; margin-top: 26px; }
+    .install { background: var(--gold-soft); border: 1px solid #e3cfa8; border-radius: var(--radius); padding: 14px 16px; margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+    .install p { margin: 0; font-size: 14.5px; flex: 1; }
+    .install .x { background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; padding: 0 4px; }
+    .offline { text-align: center; font-size: 13px; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 5px 12px; margin: 12px auto 0; width: fit-content; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) { .tools { grid-template-columns: 1fr; } .guest { grid-template-columns: 1fr; } .g-actions { justify-content: flex-start; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="eyebrow">Préparatifs</p>
+      <h1>Notre liste d'invités</h1>
+      <p class="sub">Ajoutez vos invités et le nombre de places pour chacun. Les totaux se calculent tout seuls.</p>
+    </header>
+
+    <p class="offline" id="offline" hidden>Hors ligne : tout fonctionne, la liste est enregistrée sur le téléphone</p>
+    <div class="install" id="install" hidden>
+      <p id="installText">Installez l'application sur votre téléphone : elle fonctionnera même sans internet.</p>
+      <button class="btn small" type="button" id="installBtn">Installer</button>
+      <button class="x" type="button" id="installClose" aria-label="Fermer">×</button>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats">
+      <div class="stat"><b id="sGuests">0</b><span>Invitations</span></div>
+      <div class="stat"><b id="sSeats">0</b><span>Places</span></div>
+      <div class="stat"><b id="sGroups">0</b><span>Groupes</span></div>
+    </div>
+    <div class="card capacity">
+      <div class="row" style="justify-content:space-between">
+        <label for="cap" style="margin:0">Capacité de la salle (facultatif)</label>
+        <input id="cap" type="number" min="0" max="5000" placeholder="Ex. 250" style="width:120px">
+      </div>
+      <div class="bar" id="capBar" hidden><i></i></div>
+      <p class="cap-text" id="capText" hidden></p>
+      <div class="groups" id="groupChips"></div>
+    </div>
+
+    <!-- Ajout -->
+    <form class="card" id="addForm" autocomplete="off">
+      <h2>Ajouter un invité</h2>
+      <div class="add" style="margin-top:12px">
+        <div><label for="name">Nom (personne ou famille)</label><input id="name" maxlength="120" placeholder="Ex. Famille Sawadogo" required></div>
+        <div><label for="seats">Places</label><input id="seats" type="number" min="1" max="20" value="1"></div>
+        <div class="full"><label for="group">Groupe</label>
+          <input id="group" list="groupList" maxlength="40" placeholder="Ex. Famille du marié, Amis, Collègues…">
+          <datalist id="groupList"></datalist>
+        </div>
+        <div class="full"><label for="note">Note (facultatif)</label><input id="note" maxlength="200" placeholder="Ex. à confirmer, vient de Bobo…"></div>
+        <button class="btn full" type="submit" id="addBtn">Ajouter</button>
+        <button class="btn ghost full" type="button" id="cancelEdit" hidden>Annuler la modification</button>
+      </div>
+      <details>
+        <summary>Ajouter plusieurs invités d'un coup</summary>
+        <p class="sub" style="margin:8px 0">Un invité par ligne. Nombre de places après un point-virgule (1 par défaut) :</p>
+        <textarea id="bulk" placeholder="Famille Sawadogo;4&#10;Awa Traoré;2&#10;Paul Kaboré"></textarea>
+        <div class="row" style="margin-top:8px">
+          <input id="bulkGroup" list="groupList" maxlength="40" placeholder="Groupe pour ces invités (facultatif)" style="flex:1;min-width:180px">
+          <button class="btn small" type="button" id="bulkBtn">Ajouter la liste</button>
+        </div>
+      </details>
+    </form>
+
+    <!-- Liste -->
+    <div class="tools">
+      <input id="search" type="search" placeholder="🔍 Rechercher un nom…">
+      <select id="filter"><option value="">Tous les groupes</option></select>
+    </div>
+    <div id="list"></div>
+    <p class="empty" id="empty">La liste est vide pour l'instant.</p>
+
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <p class="sub">La liste est enregistrée uniquement sur cet appareil, dans ce navigateur. Pensez à l'envoyer ou à la sauvegarder de temps en temps.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" type="button" id="csvBtn">⬇ Télécharger (Excel)</button>
+        <button class="btn ghost small" type="button" id="saveBtn">💾 Sauvegarder (fichier)</button>
+        <label class="btn ghost small" for="restore" style="margin:0;color:var(--ink);letter-spacing:0;font-size:13.5px">📂 Restaurer</label>
+        <input type="file" id="restore" accept=".json,application/json" hidden>
+        <button class="btn ghost small" type="button" id="clearBtn" style="color:var(--danger);border-color:var(--danger)">Tout effacer</button>
+      </div>
+    </div>
+    <p class="note">Aucune donnée n'est envoyée sur internet tant que vous n'appuyez pas sur « Envoyer la liste ».</p>
+  </main>
+
+  <div class="sendbar">
+    <button class="btn gold" type="button" id="shareBtn">📤 Envoyer la liste</button>
+    <button class="btn ghost" type="button" id="copyBtn">Copier</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'liste-invites.v1';
+  const $ = s => document.querySelector(s);
+  let state = { guests: [], capacity: '' };
+  let editingId = null;
+
+  // ---------- Stockage local (protégé : certains navigateurs le bloquent) ----------
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.guests)) state = s; } catch {}
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch { toast('Impossible d\'enregistrer sur cet appareil : pensez à sauvegarder dans un fichier.'); }
+  }
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const clean = (v, n) => String(v ?? '').replace(/[;\r\n\t]+/g, ' ').trim().slice(0, n);
+  const clampSeats = n => Math.min(20, Math.max(1, Math.trunc(Number(n)) || 1));
+  const groupsOf = () => [...new Set(state.guests.map(g => g.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+
+  // ---------- Affichage ----------
+  function render() {
+    const seats = state.guests.reduce((s, g) => s + g.seats, 0);
+    const groups = groupsOf();
+    $('#sGuests').textContent = state.guests.length;
+    $('#sSeats').textContent = seats;
+    $('#sGroups').textContent = groups.length;
+
+    // Capacité
+    const cap = Number(state.capacity) || 0;
+    $('#cap').value = state.capacity || '';
+    $('#capBar').hidden = $('#capText').hidden = !cap;
+    if (cap) {
+      const over = seats > cap;
+      $('#capBar').classList.toggle('over', over);
+      $('#capBar').firstElementChild.style.width = Math.min(100, (seats / cap) * 100) + '%';
+      $('#capText').classList.toggle('over', over);
+      $('#capText').textContent = over
+        ? `⚠ ${seats - cap} place(s) de trop par rapport à la salle (${seats} / ${cap}).`
+        : `${seats} / ${cap} places — il reste ${cap - seats} place(s).`;
+    }
+
+    // Répartition par groupe
+    $('#groupChips').replaceChildren(...groups.map(gr => {
+      const n = state.guests.filter(g => g.group === gr).reduce((s, g) => s + g.seats, 0);
+      const c = document.createElement('span'); c.className = 'gchip'; c.textContent = `${gr} · ${n}`; return c;
+    }));
+    const noGroup = state.guests.filter(g => !g.group).reduce((s, g) => s + g.seats, 0);
+    if (noGroup && groups.length) { const c = document.createElement('span'); c.className = 'gchip'; c.textContent = `Sans groupe · ${noGroup}`; $('#groupChips').append(c); }
+
+    // Listes de groupes (suggestions + filtre)
+    $('#groupList').replaceChildren(...groups.map(g => { const o = document.createElement('option'); o.value = g; return o; }));
+    const f = $('#filter'), cur = f.value;
+    f.replaceChildren(new Option('Tous les groupes', ''), ...groups.map(g => new Option(g, g)));
+    f.value = groups.includes(cur) ? cur : '';
+
+    // Liste filtrée
+    const q = $('#search').value.trim().toLowerCase();
+    const shown = state.guests
+      .filter(g => (!f.value || g.group === f.value) && (!q || g.name.toLowerCase().includes(q)))
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    $('#empty').hidden = state.guests.length > 0;
+    $('#list').replaceChildren(...shown.map(row));
+  }
+
+  function row(g) {
+    const el = document.createElement('div'); el.className = 'guest';
+    const info = document.createElement('div');
+    const name = document.createElement('div'); name.className = 'g-name'; name.textContent = g.name;
+    const s = document.createElement('span'); s.className = 'seats'; s.textContent = g.seats; s.title = 'places';
+    name.append(s);
+    const sub = document.createElement('div'); sub.className = 'g-sub';
+    sub.textContent = `${g.seats} place${g.seats > 1 ? 's' : ''}${g.group ? ' · ' + g.group : ''}`;
+    info.append(name, sub);
+    const act = document.createElement('div'); act.className = 'g-actions';
+    const b = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.onclick = fn; return x; };
+    act.append(
+      b('−', () => { if (g.seats > 1) { g.seats--; save(); render(); } }),
+      b('+', () => { if (g.seats < 20) { g.seats++; save(); render(); } }),
+      b('✎', () => startEdit(g)),
+      b('🗑', () => { if (confirm(`Retirer « ${g.name} » de la liste ?`)) { state.guests = state.guests.filter(x => x.id !== g.id); save(); render(); } }),
+    );
+    el.append(info, act);
+    if (g.note) { const n = document.createElement('p'); n.className = 'g-note'; n.textContent = g.note; el.append(n); }
+    return el;
+  }
+
+  // ---------- Ajout / modification ----------
+  function startEdit(g) {
+    editingId = g.id;
+    $('#name').value = g.name; $('#seats').value = g.seats; $('#group').value = g.group || ''; $('#note').value = g.note || '';
+    $('#addBtn').textContent = 'Enregistrer la modification'; $('#cancelEdit').hidden = false;
+    $('#addForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#name').focus();
+  }
+  function stopEdit() {
+    editingId = null; $('#addForm').reset(); $('#seats').value = 1;
+    $('#addBtn').textContent = 'Ajouter'; $('#cancelEdit').hidden = true;
+  }
+  $('#cancelEdit').onclick = stopEdit;
+
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = clean($('#name').value, 120);
+    if (!name) return toast('Indiquez un nom.');
+    const data = { name, seats: clampSeats($('#seats').value), group: clean($('#group').value, 40), note: clean($('#note').value, 200) };
+    if (editingId) {
+      Object.assign(state.guests.find(g => g.id === editingId), data);
+      toast('Modification enregistrée'); stopEdit();
+    } else {
+      if (state.guests.some(g => g.name.toLowerCase() === name.toLowerCase()) && !confirm(`« ${name} » est déjà dans la liste. L'ajouter quand même ?`)) return;
+      state.guests.push({ id: uid(), ...data });
+      const keepGroup = data.group;
+      $('#addForm').reset(); $('#seats').value = 1; $('#group').value = keepGroup; $('#name').focus();
+      toast(`${name} ajouté(e)`);
+    }
+    save(); render();
+  });
+
+  $('#bulkBtn').onclick = () => {
+    const group = clean($('#bulkGroup').value, 40);
+    let added = 0;
+    for (const line of $('#bulk').value.split(/\r?\n/)) {
+      const m = line.trim().match(/^(.*?)(?:\s*[;,\t]\s*(\d+))?$/);
+      const name = clean(m && m[1], 120);
+      if (!name) continue;
+      state.guests.push({ id: uid(), name, seats: clampSeats(m[2] || 1), group, note: '' });
+      added++;
+    }
+    if (!added) return toast('Aucun nom trouvé.');
+    $('#bulk').value = ''; save(); render(); toast(`${added} invité(s) ajouté(s)`);
+  };
+
+  $('#cap').addEventListener('input', () => { state.capacity = $('#cap').value; save(); render(); });
+  $('#search').addEventListener('input', render);
+  $('#filter').addEventListener('change', render);
+
+  // ---------- Envoi / export ----------
+  // Format « Nom;places » : une ligne par invité (directement importable ailleurs)
+  function listText() {
+    const seats = state.guests.reduce((s, g) => s + g.seats, 0);
+    const lines = [...state.guests].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(g => `${g.name};${g.seats}`);
+    return `Liste d'invités — ${state.guests.length} invitations, ${seats} places\n\n${lines.join('\n')}`;
+  }
+  $('#shareBtn').onclick = async () => {
+    if (!state.guests.length) return toast('La liste est vide.');
+    const text = listText();
+    if (navigator.share) { try { await navigator.share({ title: 'Liste d\'invités', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    if (text.length < 3500) window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    else { await copy(text); toast('Liste copiée : collez-la dans WhatsApp.'); }
+  };
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); return true; }
+  }
+  $('#copyBtn').onclick = async () => { if (!state.guests.length) return toast('La liste est vide.'); await copy(listText()); toast('Liste copiée'); };
+
+  function download(name, content, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+  $('#csvBtn').onclick = () => {
+    const cell = v => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const rows = [['Nom', 'Places', 'Groupe', 'Note'], ...state.guests.map(g => [g.name, g.seats, g.group, g.note])];
+    download(`liste-invites-${today()}.csv`, '﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  };
+  $('#saveBtn').onclick = () => download(`liste-invites-${today()}.json`, JSON.stringify(state, null, 1), 'application/json');
+  $('#restore').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const s = JSON.parse(await f.text());
+      if (!s || !Array.isArray(s.guests)) throw 0;
+      if (state.guests.length && !confirm('Remplacer la liste actuelle par celle du fichier ?')) return;
+      state = { capacity: String(s.capacity || ''), guests: s.guests.slice(0, 3000).map(g => ({
+        id: uid(), name: clean(g.name, 120), seats: clampSeats(g.seats), group: clean(g.group, 40), note: clean(g.note, 200) })).filter(g => g.name) };
+      save(); render(); toast('Liste restaurée');
+    } catch { toast('Fichier invalide.'); }
+  });
+  $('#clearBtn').onclick = () => {
+    if (!state.guests.length) return;
+    if (!confirm('Effacer toute la liste ? Pensez à la sauvegarder avant.')) return;
+    state = { guests: [], capacity: state.capacity }; save(); render();
+  };
+
+  load(); render();
+
+  // ---------- Application installable + hors ligne ----------
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  // Demande au navigateur de ne pas effacer la liste pour faire de la place
+  navigator.storage?.persist?.().catch(() => {});
+
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let dismissed = false; try { dismissed = localStorage.getItem('install-dismissed') === '1'; } catch {}
+  let deferred = null;
+  const hideInstall = () => { $('#install').hidden = true; };
+  $('#installClose').onclick = () => { hideInstall(); try { localStorage.setItem('install-dismissed', '1'); } catch {} };
+
+  if (!standalone && !dismissed) {
+    // Android / Chrome : vrai bouton d'installation
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferred = e;
+      $('#installBtn').hidden = false; $('#install').hidden = false;
+    });
+    // iPhone / iPad : instructions (Safari n'a pas de bouton d'installation automatique)
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      $('#installText').textContent = 'Pour l\'utiliser comme une application, même sans internet : touchez le bouton Partager ⬆️ de Safari, puis « Sur l\'écran d\'accueil ».';
+      $('#installBtn').hidden = true; $('#install').hidden = false;
+    }
+  }
+  $('#installBtn').onclick = async () => {
+    if (!deferred) return;
+    deferred.prompt(); const { outcome } = await deferred.userChoice; deferred = null;
+    if (outcome === 'accepted') { hideInstall(); toast('Application installée 🎉'); }
+  };
+  window.addEventListener('appinstalled', hideInstall);
+
+  const net = () => { $('#offline').hidden = navigator.onLine; };
+  window.addEventListener('online', net); window.addEventListener('offline', net); net();
+})();
+</script>
+</body>
+</html>
