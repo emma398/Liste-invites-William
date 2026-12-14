@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#faf6ef">
+  <meta name="theme-color" content="#1F3A5F">
   <meta name="robots" content="noindex, nofollow">
   <title>Notre liste d'invités</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,8 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ivory: #faf6ef; --paper: #fffdf9; --ink: #2c2a26; --muted: #7a746a; --line: #e7dfd1;
-      --gold: #a8844f; --gold-soft: #efe3cf; --danger: #a4442f; --ok: #3f5a31; --radius: 14px;
+      --ivory: #F2F4F7; --paper: #FFFFFF; --ink: #16202E; --muted: #5B6676; --line: #D9E0E9;
+      --main: #1F3A5F; --main-dark: #172C48; --soft: #E3E9F1; --brass-soft: #F1E8D9;
+      --gold: #B08D57; --gold-soft: #E3E9F1; --danger: #a4442f; --ok: #3f5a31; --radius: 14px;
       --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Jost', system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -35,16 +36,19 @@
       width: 100%; font: inherit; color: var(--ink); background: var(--ivory);
       border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold-soft); border-color: var(--gold); }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--soft); border-color: var(--main); }
     textarea { min-height: 110px; resize: vertical; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
       font: 400 15px var(--sans); border-radius: 999px; padding: 11px 20px; border: 1px solid var(--ink);
-      background: var(--ink); color: var(--paper); text-decoration: none;
+      background: var(--main); color: var(--paper); text-decoration: none; border-color: var(--main);
     }
     .btn.ghost { background: transparent; color: var(--ink); }
     .btn.gold { background: var(--gold); border-color: var(--gold); }
     .btn.small { padding: 7px 13px; font-size: 13.5px; }
+    .btn:hover { background: var(--main-dark); }
+    .btn.ghost:hover { background: var(--soft); }
+    .btn.gold:hover { background: #9A7A48; }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .center { justify-content: center; }
@@ -57,16 +61,16 @@
     /* Statistiques */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
     .stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 8px; text-align: center; }
-    .stat b { display: block; font: 500 32px/1.1 var(--serif); color: var(--gold); }
+    .stat b { display: block; font: 500 32px/1.1 var(--serif); color: var(--main); }
     .stat span { font-size: 11.5px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
     .capacity { margin-top: 12px; }
     .bar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin-top: 8px; }
-    .bar > i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--main); transition: width .3s; }
     .bar.over > i { background: var(--danger); }
     .cap-text { font-size: 14px; color: var(--muted); margin-top: 6px; }
     .cap-text.over { color: var(--danger); font-weight: 400; }
     .groups { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-    .gchip { font-size: 13px; background: var(--gold-soft); border-radius: 999px; padding: 4px 11px; }
+    .gchip { font-size: 13px; background: var(--soft); color: var(--main); border-radius: 999px; padding: 4px 11px; }
 
     /* Liste */
     .tools { display: grid; grid-template-columns: 1fr 150px; gap: 8px; margin: 22px 0 10px; }
@@ -79,12 +83,12 @@
     .g-note { grid-column: 1 / -1; font: italic 16px/1.4 var(--serif); margin: 2px 0 0; }
     .g-actions { display: flex; gap: 6px; }
     .g-actions button { border: 1px solid var(--line); background: var(--ivory); border-radius: 8px; padding: 6px 10px; font: 400 13px var(--sans); cursor: pointer; }
-    .seats { display: inline-block; min-width: 26px; text-align: center; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--gold-soft); margin-left: 6px; vertical-align: 1px; }
+    .seats { display: inline-block; min-width: 26px; text-align: center; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--main); margin-left: 6px; vertical-align: 1px; }
     .empty { text-align: center; color: var(--muted); font: italic 20px var(--serif); padding: 30px 0; }
 
     /* Barre d'envoi fixe */
     .sendbar {
-      position: fixed; left: 0; right: 0; bottom: 0; background: rgba(250, 246, 239, .96); border-top: 1px solid var(--line);
+      position: fixed; left: 0; right: 0; bottom: 0; background: rgba(242, 244, 247, .96); border-top: 1px solid var(--line);
       padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; backdrop-filter: blur(6px);
     }
     .sendbar .btn { flex: 1; max-width: 260px; }
@@ -93,7 +97,7 @@
       padding: 11px 18px; border-radius: 999px; font-size: 14.5px; transition: transform .3s; z-index: 20; max-width: 90vw; text-align: center; }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .note { font-size: 13.5px; color: var(--muted); text-align: center; margin-top: 26px; }
-    .install { background: var(--gold-soft); border: 1px solid #e3cfa8; border-radius: var(--radius); padding: 14px 16px; margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+    .install { background: var(--brass-soft); border: 1px solid #E2D2B4; border-radius: var(--radius); padding: 14px 16px; margin-top: 16px; display: flex; gap: 12px; align-items: center; }
     .install p { margin: 0; font-size: 14.5px; flex: 1; }
     .install .x { background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; padding: 0 4px; }
     .offline { text-align: center; font-size: 13px; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 5px 12px; margin: 12px auto 0; width: fit-content; }
@@ -107,20 +111,20 @@
     .tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
     .tbl { background: var(--ivory); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .tbl.over { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
-    .tbl.full { border-color: var(--gold); }
+    .tbl.full { border-color: var(--main); }
     .tbl-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .tbl-name { font: 500 22px/1.1 var(--serif); }
-    .tbl-count { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--gold-soft); white-space: nowrap; }
+    .tbl-count { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--main); white-space: nowrap; }
     .tbl.over .tbl-count { background: #f3dfd9; color: var(--danger); }
     .tbl-bar { height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; }
-    .tbl-bar > i { display: block; height: 100%; background: var(--gold); }
+    .tbl-bar > i { display: block; height: 100%; background: var(--main); }
     .tbl.over .tbl-bar > i { background: var(--danger); }
     .tbl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .tbl li { display: flex; align-items: center; gap: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px 5px 10px; font-size: 14.5px; }
     .tbl li .n { flex: 1; word-break: break-word; }
     .tbl li .s { font-size: 12px; color: var(--muted); }
     .tbl li button, .tbl-tools button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; padding: 2px 6px; border-radius: 6px; }
-    .tbl li button:hover, .tbl-tools button:hover { background: var(--gold-soft); color: var(--ink); }
+    .tbl li button:hover, .tbl-tools button:hover { background: var(--soft); color: var(--main); }
     .tbl-tools { display: flex; gap: 2px; }
     .tbl select, .unplaced select { padding: 8px 10px; font-size: 14px; }
     .tbl .empty-t { font-size: 13.5px; color: var(--muted); font-style: italic; }
