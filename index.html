@@ -98,6 +98,48 @@
     .install .x { background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; padding: 0 4px; }
     .offline { text-align: center; font-size: 13px; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 5px 12px; margin: 12px auto 0; width: fit-content; }
     [hidden] { display: none !important; }
+    /* Plan de table */
+    .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .plan-settings { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-top: 12px; }
+    .plan-settings .per { width: 130px; }
+    .plan-summary { font-size: 14.5px; margin: 12px 0 0; }
+    .plan-summary.warn { color: var(--danger); }
+    .tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
+    .tbl { background: var(--ivory); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .tbl.over { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+    .tbl.full { border-color: var(--gold); }
+    .tbl-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .tbl-name { font: 500 22px/1.1 var(--serif); }
+    .tbl-count { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--gold-soft); white-space: nowrap; }
+    .tbl.over .tbl-count { background: #f3dfd9; color: var(--danger); }
+    .tbl-bar { height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; }
+    .tbl-bar > i { display: block; height: 100%; background: var(--gold); }
+    .tbl.over .tbl-bar > i { background: var(--danger); }
+    .tbl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .tbl li { display: flex; align-items: center; gap: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px 5px 10px; font-size: 14.5px; }
+    .tbl li .n { flex: 1; word-break: break-word; }
+    .tbl li .s { font-size: 12px; color: var(--muted); }
+    .tbl li button, .tbl-tools button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; padding: 2px 6px; border-radius: 6px; }
+    .tbl li button:hover, .tbl-tools button:hover { background: var(--gold-soft); color: var(--ink); }
+    .tbl-tools { display: flex; gap: 2px; }
+    .tbl select, .unplaced select { padding: 8px 10px; font-size: 14px; }
+    .tbl .empty-t { font-size: 13.5px; color: var(--muted); font-style: italic; }
+    .unplaced { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+    .unplaced h3 { font: 500 20px var(--serif); margin: 0 0 8px; }
+    .unplaced .u { display: grid; grid-template-columns: 1fr 140px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .unplaced .u:last-child { border-bottom: 0; }
+    .unplaced .u small { color: var(--muted); }
+    .print-title { display: none; }
+    @media print {
+      @page { margin: 12mm; }
+      body { background: #fff; }
+      .sendbar, .toast, .no-print, main > :not(#planCard) { display: none !important; }
+      #planCard { border: 0; padding: 0; margin: 0; }
+      .print-title { display: block; text-align: center; font: 500 28px var(--serif); margin: 0 0 10px; }
+      .tables { grid-template-columns: repeat(3, 1fr); }
+      .tbl { break-inside: avoid; background: #fff; }
+      .tbl li { border: 0; padding: 1px 0; background: none; }
+    }
     @media (max-width: 480px) { .tools { grid-template-columns: 1fr; } .guest { grid-template-columns: 1fr; } .g-actions { justify-content: flex-start; } }
   </style>
 </head>
@@ -165,6 +207,28 @@
     <div id="list"></div>
     <p class="empty" id="empty">La liste est vide pour l'instant.</p>
 
+    <!-- Plan de table -->
+    <section class="card" id="planCard">
+      <p class="print-title">Plan de table</p>
+      <div class="plan-head no-print">
+        <h2>Plan de table</h2>
+        <button class="btn ghost small" type="button" id="printPlan">🖨 Imprimer le plan</button>
+      </div>
+      <p class="sub no-print">Placez chaque invitation à une table : une famille de 4 occupe 4 places. Vous pouvez aussi laisser l'appli proposer une répartition, puis l'ajuster.</p>
+      <div class="plan-settings no-print">
+        <div class="per"><label for="perTable">Places par table</label><input id="perTable" type="number" min="2" max="40" value="10"></div>
+        <button class="btn small" type="button" id="autoPlan">✨ Répartition automatique</button>
+        <button class="btn ghost small" type="button" id="addTable">+ Ajouter une table</button>
+        <button class="btn ghost small" type="button" id="clearPlan">Vider le plan</button>
+      </div>
+      <p class="plan-summary" id="planSummary"></p>
+      <div class="tables" id="tables"></div>
+      <div class="unplaced no-print" id="unplacedBox" hidden>
+        <h3 id="unplacedTitle">Pas encore placés</h3>
+        <div id="unplaced"></div>
+      </div>
+    </section>
+
     <div class="card">
       <h2>Sauvegarde</h2>
       <p class="sub">La liste est enregistrée uniquement sur cet appareil, dans ce navigateur. Pensez à l'envoyer ou à la sauvegarder de temps en temps.</p>
@@ -190,12 +254,20 @@
   'use strict';
   const KEY = 'liste-invites.v1';
   const $ = s => document.querySelector(s);
-  let state = { guests: [], capacity: '' };
+  let state = { guests: [], capacity: '', perTable: 10, tables: [] };
   let editingId = null;
 
   // ---------- Stockage local (protégé : certains navigateurs le bloquent) ----------
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.guests)) state = s; } catch {}
+    normalize();
+  }
+  // Complète les anciennes listes (avant le plan de table) et retire les références cassées
+  function normalize() {
+    if (!Array.isArray(state.tables)) state.tables = [];
+    state.perTable = Math.min(40, Math.max(2, Math.trunc(Number(state.perTable)) || 10));
+    const ids = new Set(state.tables.map(t => t.id));
+    state.guests.forEach(g => { if (!ids.has(g.table)) g.table = ''; });
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -254,6 +326,139 @@
       .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     $('#empty').hidden = state.guests.length > 0;
     $('#list').replaceChildren(...shown.map(row));
+    renderPlan();
+  }
+
+  // ---------- Plan de table ----------
+  const tableById = id => state.tables.find(t => t.id === id);
+  const usedSeats = t => state.guests.filter(g => g.table === t.id).reduce((s, g) => s + g.seats, 0);
+  const byName = (a, b) => a.name.localeCompare(b.name, 'fr');
+  const plural = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
+  function newTable(size) {
+    const used = new Set(state.tables.map(t => t.name));
+    let n = state.tables.length + 1; while (used.has(`Table ${n}`)) n++;
+    const t = { id: uid(), name: `Table ${n}`, size: size || state.perTable };
+    state.tables.push(t); return t;
+  }
+  function tableOptions(placeholder, currentId) {
+    const sel = document.createElement('select');
+    sel.append(new Option(placeholder, ''));
+    for (const t of state.tables) {
+      const free = t.size - usedSeats(t);
+      sel.append(new Option(`${t.name} — ${free > 0 ? free + ' libre' + (free > 1 ? 's' : '') : 'complète'}`, t.id));
+    }
+    sel.value = currentId || '';
+    return sel;
+  }
+
+  function renderPlan() {
+    $('#perTable').value = state.perTable;
+    const total = state.guests.reduce((s, g) => s + g.seats, 0);
+    const placed = state.guests.filter(g => g.table).reduce((s, g) => s + g.seats, 0);
+    const capacity = state.tables.reduce((s, t) => s + t.size, 0);
+    const over = state.tables.filter(t => usedSeats(t) > t.size);
+    const needed = Math.ceil(total / state.perTable);
+    const sum = $('#planSummary');
+    if (!state.guests.length) sum.textContent = 'Ajoutez des invités pour commencer le plan de table.';
+    else if (!state.tables.length) sum.textContent = `${plural(total, 'place')} au total : il faut au moins ${plural(needed, 'table')} de ${state.perTable}.`;
+    else sum.textContent = `${plural(state.tables.length, 'table')} · ${placed} / ${plural(total, 'place')} placées · ${capacity} places autour des tables`
+      + (over.length ? ` · ⚠ ${plural(over.length, 'table')} trop remplie${over.length > 1 ? 's' : ''}` : '');
+    sum.classList.toggle('warn', over.length > 0);
+
+    $('#tables').replaceChildren(...state.tables.map(tableCard));
+
+    const unplaced = state.guests.filter(g => !g.table).sort(byName);
+    $('#unplacedBox').hidden = !state.tables.length || !unplaced.length;
+    $('#unplacedTitle').textContent = `Pas encore placés (${plural(unplaced.reduce((s, g) => s + g.seats, 0), 'place')})`;
+    $('#unplaced').replaceChildren(...unplaced.map(g => {
+      const r = document.createElement('div'); r.className = 'u';
+      const n = document.createElement('div'); n.textContent = g.name + ' ';
+      const sm = document.createElement('small'); sm.textContent = `${plural(g.seats, 'place')}${g.group ? ' · ' + g.group : ''}`;
+      n.append(sm);
+      const sel = tableOptions('Placer à…', '');
+      sel.onchange = () => { g.table = sel.value; save(); render(); };
+      r.append(n, sel); return r;
+    }));
+  }
+
+  function tableCard(t) {
+    const used = usedSeats(t);
+    const card = document.createElement('div');
+    card.className = 'tbl' + (used > t.size ? ' over' : used === t.size ? ' full' : '');
+    const head = document.createElement('div'); head.className = 'tbl-head';
+    const name = document.createElement('div'); name.className = 'tbl-name'; name.textContent = t.name;
+    const count = document.createElement('span'); count.className = 'tbl-count';
+    count.textContent = used > t.size ? `${used}/${t.size} ⚠` : `${used}/${t.size}`;
+    const tools = document.createElement('div'); tools.className = 'tbl-tools no-print';
+    const tb = (label, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.onclick = fn; return b; };
+    tools.append(
+      tb('✎', 'Renommer / changer le nombre de places', () => {
+        const n = prompt('Nom de la table :', t.name); if (n === null) return;
+        const sz = prompt('Nombre de places à cette table :', t.size); if (sz === null) return;
+        t.name = clean(n, 40) || t.name; t.size = Math.min(40, Math.max(1, Math.trunc(Number(sz)) || t.size));
+        save(); render();
+      }),
+      tb('🗑', 'Supprimer la table', () => {
+        if (!confirm(`Supprimer « ${t.name} » ? Ses invités repassent dans « Pas encore placés ».`)) return;
+        state.guests.forEach(g => { if (g.table === t.id) g.table = ''; });
+        state.tables = state.tables.filter(x => x.id !== t.id); save(); render();
+      }),
+    );
+    const right = document.createElement('div'); right.className = 'row'; right.append(count, tools);
+    head.append(name, right);
+    const bar = document.createElement('div'); bar.className = 'tbl-bar no-print';
+    const fill = document.createElement('i'); fill.style.width = Math.min(100, used / t.size * 100) + '%'; bar.append(fill);
+
+    const ul = document.createElement('ul');
+    const guests = state.guests.filter(g => g.table === t.id).sort(byName);
+    for (const g of guests) {
+      const li = document.createElement('li');
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = g.name;
+      const s = document.createElement('span'); s.className = 's'; s.textContent = g.seats > 1 ? `×${g.seats}` : '';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'no-print'; x.textContent = '×'; x.title = 'Retirer de la table';
+      x.onclick = () => { g.table = ''; save(); render(); };
+      li.append(n, s, x); ul.append(li);
+    }
+    if (!guests.length) { const e = document.createElement('p'); e.className = 'empty-t'; e.textContent = 'Table vide'; card.append(head, bar, e); }
+    else card.append(head, bar, ul);
+
+    const free = state.guests.filter(g => !g.table).sort(byName);
+    if (free.length) {
+      const sel = document.createElement('select'); sel.className = 'no-print';
+      sel.append(new Option('+ Ajouter un invité à cette table…', ''));
+      for (const g of free) sel.append(new Option(`${g.name} (${plural(g.seats, 'place')})`, g.id));
+      sel.onchange = () => {
+        const g = state.guests.find(x => x.id === sel.value); if (!g) return;
+        if (used + g.seats > t.size && !confirm(`${t.name} n'a plus assez de places (${t.size - used} libre(s) pour ${g.seats}). Placer quand même ?`)) { sel.value = ''; return; }
+        g.table = t.id; save(); render();
+      };
+      card.append(sel);
+    }
+    return card;
+  }
+
+  // Répartition automatique : groupes gardés ensemble, grandes invitations d'abord
+  function autoPlan() {
+    state.guests.forEach(g => { g.table = ''; });
+    const minTables = Math.ceil(state.guests.reduce((s, g) => s + g.seats, 0) / state.perTable);
+    const free = t => t.size - usedSeats(t);
+    const groups = [...new Set(state.guests.map(g => g.group || ''))].map(gr => ({
+      gr, list: state.guests.filter(g => (g.group || '') === gr).sort((a, b) => b.seats - a.seats || byName(a, b)),
+    })).sort((a, b) => (a.gr === '') - (b.gr === '') || b.list.reduce((s, g) => s + g.seats, 0) - a.list.reduce((s, g) => s + g.seats, 0));
+    for (const { gr, list } of groups) {
+      for (const g of list) {
+        const fits = state.tables.filter(t => free(t) >= g.seats);
+        const sameGroup = fits.filter(t => state.guests.some(x => x.table === t.id && (x.group || '') === gr));
+        const empty = fits.filter(t => usedSeats(t) === 0);
+        const bestFit = arr => arr.sort((a, b) => free(a) - free(b))[0];
+        // 1) une table de son groupe  2) une table vide  3) une nouvelle table tant qu'on reste dans le nombre
+        // de tables nécessaire  4) sinon la table qui a juste la place  5) en dernier recours, une table de plus
+        const t = bestFit(sameGroup) || empty[0]
+          || (state.tables.length < minTables ? newTable(Math.max(state.perTable, g.seats)) : null)
+          || bestFit(fits) || newTable(Math.max(state.perTable, g.seats));
+        g.table = t.id;
+      }
+    }
   }
 
   function row(g) {
@@ -263,7 +468,8 @@
     const s = document.createElement('span'); s.className = 'seats'; s.textContent = g.seats; s.title = 'places';
     name.append(s);
     const sub = document.createElement('div'); sub.className = 'g-sub';
-    sub.textContent = `${g.seats} place${g.seats > 1 ? 's' : ''}${g.group ? ' · ' + g.group : ''}`;
+    const tb = g.table && tableById(g.table);
+    sub.textContent = `${g.seats} place${g.seats > 1 ? 's' : ''}${g.group ? ' · ' + g.group : ''}${tb ? ' · ' + tb.name : ''}`;
     info.append(name, sub);
     const act = document.createElement('div'); act.className = 'g-actions';
     const b = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.onclick = fn; return x; };
@@ -301,7 +507,7 @@
       toast('Modification enregistrée'); stopEdit();
     } else {
       if (state.guests.some(g => g.name.toLowerCase() === name.toLowerCase()) && !confirm(`« ${name} » est déjà dans la liste. L'ajouter quand même ?`)) return;
-      state.guests.push({ id: uid(), ...data });
+      state.guests.push({ id: uid(), table: '', ...data });
       const keepGroup = data.group;
       $('#addForm').reset(); $('#seats').value = 1; $('#group').value = keepGroup; $('#name').focus();
       toast(`${name} ajouté(e)`);
@@ -313,10 +519,11 @@
     const group = clean($('#bulkGroup').value, 40);
     let added = 0;
     for (const line of $('#bulk').value.split(/\r?\n/)) {
+      if (line.trim().startsWith('#')) continue; // lignes de résumé d'une liste reçue (totaux…)
       const m = line.trim().match(/^(.*?)(?:\s*[;,\t]\s*(\d+))?$/);
       const name = clean(m && m[1], 120);
       if (!name) continue;
-      state.guests.push({ id: uid(), name, seats: clampSeats(m[2] || 1), group, note: '' });
+      state.guests.push({ id: uid(), name, seats: clampSeats(m[2] || 1), group, note: '', table: '' });
       added++;
     }
     if (!added) return toast('Aucun nom trouvé.');
@@ -334,7 +541,6 @@
     const n = state.guests.length;
     const seats = state.guests.reduce((s, g) => s + g.seats, 0);
     const lines = [...state.guests].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(g => `${g.name};${g.seats}`);
-    const plural = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
     const groups = groupsOf().map(gr => {
       const list = state.guests.filter(g => g.group === gr);
       return `# ${gr} : ${plural(list.length, 'invitation')}, ${plural(list.reduce((s, g) => s + g.seats, 0), 'place')}`;
@@ -347,6 +553,15 @@
       ...(groups.length ? ['# Par groupe :', ...groups] : []),
     ];
     if (Number(state.capacity)) footer.push(`# Capacité de la salle : ${state.capacity} places`);
+    if (state.tables.length) {
+      footer.push('# ————————————', `# PLAN DE TABLE (${state.tables.length} tables)`);
+      for (const t of state.tables) {
+        const list = state.guests.filter(g => g.table === t.id).sort(byName);
+        footer.push(`# ${t.name} (${usedSeats(t)}/${t.size}) : ${list.length ? list.map(g => g.seats > 1 ? `${g.name} ×${g.seats}` : g.name).join(', ') : 'vide'}`);
+      }
+      const un = state.guests.filter(g => !g.table).sort(byName);
+      if (un.length) footer.push(`# Pas encore placés : ${un.map(g => g.seats > 1 ? `${g.name} ×${g.seats}` : g.name).join(', ')}`);
+    }
     return ['# Liste d\'invités', '', ...lines, '', ...footer].join('\n');
   }
   $('#shareBtn').onclick = async () => {
@@ -371,11 +586,12 @@
     const cell = v => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
     const sorted = [...state.guests].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     const seats = state.guests.reduce((s, g) => s + g.seats, 0);
-    const rows = [['Nom', 'Places', 'Groupe', 'Note'], ...sorted.map(g => [g.name, g.seats, g.group, g.note]),
-      [], ['TOTAL', seats, `${state.guests.length} invitation${state.guests.length > 1 ? 's' : ''}`, '']];
+    const tname = g => (g.table && tableById(g.table)?.name) || '';
+    const rows = [['Nom', 'Places', 'Groupe', 'Table', 'Note'], ...sorted.map(g => [g.name, g.seats, g.group, tname(g), g.note]),
+      [], ['TOTAL', seats, `${state.guests.length} invitation${state.guests.length > 1 ? 's' : ''}`, '', '']];
     for (const gr of groupsOf()) {
       const list = state.guests.filter(g => g.group === gr);
-      rows.push([`Total ${gr}`, list.reduce((s, g) => s + g.seats, 0), `${list.length} invitation${list.length > 1 ? 's' : ''}`, '']);
+      rows.push([`Total ${gr}`, list.reduce((s, g) => s + g.seats, 0), `${list.length} invitation${list.length > 1 ? 's' : ''}`, '', '']);
     }
     download(`liste-invites-${today()}.csv`, '﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
   };
@@ -386,15 +602,43 @@
       const s = JSON.parse(await f.text());
       if (!s || !Array.isArray(s.guests)) throw 0;
       if (state.guests.length && !confirm('Remplacer la liste actuelle par celle du fichier ?')) return;
-      state = { capacity: String(s.capacity || ''), guests: s.guests.slice(0, 3000).map(g => ({
-        id: uid(), name: clean(g.name, 120), seats: clampSeats(g.seats), group: clean(g.group, 40), note: clean(g.note, 200) })).filter(g => g.name) };
-      save(); render(); toast('Liste restaurée');
+      const tables = (Array.isArray(s.tables) ? s.tables : []).slice(0, 200).map(t => ({
+        id: String(t.id || uid()).slice(0, 60), name: clean(t.name, 40) || 'Table', size: Math.min(40, Math.max(1, Math.trunc(Number(t.size)) || 10)) }));
+      state = { capacity: String(s.capacity || ''), perTable: s.perTable, tables, guests: s.guests.slice(0, 3000).map(g => ({
+        id: uid(), name: clean(g.name, 120), seats: clampSeats(g.seats), group: clean(g.group, 40), note: clean(g.note, 200),
+        table: String(g.table || '') })).filter(g => g.name) };
+      normalize(); save(); render(); toast('Liste restaurée');
     } catch { toast('Fichier invalide.'); }
   });
   $('#clearBtn').onclick = () => {
     if (!state.guests.length) return;
     if (!confirm('Effacer toute la liste ? Pensez à la sauvegarder avant.')) return;
-    state = { guests: [], capacity: state.capacity }; save(); render();
+    state = { guests: [], capacity: state.capacity, perTable: state.perTable, tables: [] }; save(); render();
+  };
+
+  $('#perTable').addEventListener('change', () => {
+    const v = Math.min(40, Math.max(2, Math.trunc(Number($('#perTable').value)) || 10));
+    const resize = state.tables.length && state.tables.some(t => t.size !== v)
+      && confirm(`Mettre aussi toutes les tables existantes à ${v} places ?`);
+    state.perTable = v; if (resize) state.tables.forEach(t => { t.size = v; });
+    save(); render();
+  });
+  $('#addTable').onclick = () => { newTable(); save(); render(); };
+  $('#autoPlan').onclick = () => {
+    if (!state.guests.length) return toast('Ajoutez d\'abord des invités.');
+    if (state.guests.some(g => g.table) && !confirm('Refaire toute la répartition ? Les placements actuels seront remplacés.')) return;
+    autoPlan(); save(); render();
+    toast(`Répartition faite sur ${plural(state.tables.length, 'table')} — ajustez si besoin`);
+    $('#planCard').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#clearPlan').onclick = () => {
+    if (!state.tables.length) return;
+    if (!confirm('Vider le plan de table ? Les tables et les placements seront retirés (les invités restent dans la liste).')) return;
+    state.tables = []; state.guests.forEach(g => { g.table = ''; }); save(); render();
+  };
+  $('#printPlan').onclick = () => {
+    if (!state.tables.length) return toast('Créez d\'abord le plan de table.');
+    window.print();
   };
 
   load(); render();
